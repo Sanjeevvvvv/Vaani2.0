@@ -115,12 +115,12 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
       </div>
 
       {!isCompleted ? (
-        <div className="bg-surface-container-lowest rounded-20 p-5 shadow-sm border border-surface-container-high flex flex-col gap-4">
+        <div className="bg-[#FFF8EC] rounded-[28px] p-5 shadow-sm border border-[#F4DCB3] flex flex-col gap-4">
           {/* Question Icon & Spoken Title */}
           <div className="flex flex-col items-center text-center gap-2">
-            <div className="w-16 h-16 rounded-full bg-primary-fixed text-primary flex items-center justify-center shadow-xs">
+            <div className="w-20 h-20 rounded-[26px] bg-[#F8C96B] text-[#684216] flex items-center justify-center shadow-sm">
               <span
-                className="material-symbols-outlined text-[36px]"
+                className="material-symbols-outlined text-[42px]"
                 style={{ fontVariationSettings: "'FILL' 1" }}
               >
                 {currentQ.icon}
@@ -143,15 +143,16 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
           </div>
 
           {/* 3 Large Tactile Choice Buttons (Yes, No, Not sure) */}
-          <div className="flex flex-col gap-2.5 mt-2">
+          <div className="grid grid-cols-2 gap-3 mt-2">
             {/* YES Button */}
             <button
               type="button"
               onClick={() => handleAnswer('yes')}
-              className="w-full min-h-[58px] rounded-20 bg-primary hover:bg-primary-hover text-on-primary font-bold text-base flex items-center justify-center gap-3 shadow-xs active:scale-98 transition-all"
+              aria-label="Yes, that is correct"
+              className="w-full min-h-[112px] rounded-[24px] bg-[#DDF4EB] hover:bg-[#CDEBDD] text-[#155D4C] font-extrabold text-lg flex flex-col items-center justify-center gap-2 shadow-sm border border-[#77C9A7]/40 active:scale-[0.98] transition-all"
             >
-              <div className="w-8 h-8 rounded-full bg-primary-fixed-dim/30 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[20px] font-bold">check</span>
+              <div className="w-11 h-11 rounded-full bg-white/80 flex items-center justify-center">
+                <span className="material-symbols-outlined text-[26px] font-bold">check</span>
               </div>
               <span>అవును (Yes)</span>
             </button>
@@ -160,10 +161,11 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
             <button
               type="button"
               onClick={() => handleAnswer('no')}
-              className="w-full min-h-[58px] rounded-20 bg-secondary hover:bg-secondary-hover text-on-secondary font-bold text-base flex items-center justify-center gap-3 shadow-xs active:scale-98 transition-all"
+              aria-label="No, that is not correct"
+              className="w-full min-h-[112px] rounded-[24px] bg-[#FFE2E5] hover:bg-[#FBD1D7] text-[#853B4E] font-extrabold text-lg flex flex-col items-center justify-center gap-2 shadow-sm border border-[#EF9AA9]/40 active:scale-[0.98] transition-all"
             >
-              <div className="w-8 h-8 rounded-full bg-secondary-fixed/30 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[20px] font-bold">close</span>
+              <div className="w-11 h-11 rounded-full bg-white/80 flex items-center justify-center">
+                <span className="material-symbols-outlined text-[26px] font-bold">close</span>
               </div>
               <span>కాదు (No)</span>
             </button>
@@ -172,9 +174,9 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
             <button
               type="button"
               onClick={() => handleAnswer('unsure')}
-              className="w-full min-h-[52px] rounded-20 bg-surface-container-high hover:bg-surface-container-highest text-ink font-bold text-sm flex items-center justify-center gap-2 active:scale-98 transition-all"
+              className="col-span-2 w-full min-h-[74px] rounded-[22px] bg-[#EAE6FF] hover:bg-[#DDD7FF] text-[#51418A] font-bold text-base flex items-center justify-center gap-2 border border-[#B5A7F2]/45 active:scale-[0.99] transition-all"
             >
-              <span className="material-symbols-outlined text-[20px] text-muted">
+              <span className="material-symbols-outlined text-[24px]">
                 help_outline
               </span>
               <span>తెలియదు / సందేహం (Not sure)</span>

@@ -188,69 +188,61 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
         </div>
       </section>
 
-      {/* Grid Headline */}
-      <div className="flex items-center justify-between px-1 mb-2">
-        <h2 className="text-sm font-bold text-primary">పథకం ముఖ్యాంశాలు (6 విభాగాలు)</h2>
-        <span className="text-[11px] text-muted">Tap speaker to hear</span>
+      {/* Large, colorful listen-first scheme cards */}
+      <div className="flex items-end justify-between px-1 mb-3">
+        <div>
+          <h2 className="text-lg font-extrabold text-ink">పథకం ముఖ్యాంశాలు</h2>
+          <p className="text-xs text-muted mt-0.5">Tap a big card to hear it</p>
+        </div>
+        <span className="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">
+          touch_app
+        </span>
       </div>
 
-      {/* 6 Illustrated Cards (2-Column Grid) */}
-      <div className="grid grid-cols-2 gap-3 mb-4">
-        {cards.map((card) => (
-          <div
-            key={card.id}
-            role="button"
-            tabIndex={0}
-            onClick={() => handleCardClick(card)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') handleCardClick(card);
-            }}
-            className="bg-surface-container-lowest hover:bg-surface-container-low active:scale-98 rounded-20 p-3.5 shadow-xs border border-surface-container-high flex flex-col justify-between min-h-[160px] cursor-pointer transition-all"
-          >
-            <div className="flex items-start justify-between w-full">
-              <div
-                className={`w-11 h-11 rounded-2xl ${card.iconBg} flex items-center justify-center shadow-xs`}
+      <div className="flex flex-col gap-3 mb-4">
+        {cards.map((card, index) => {
+          const colorClasses = [
+            'bg-[#FFF0D7] text-[#814411] border-[#F8C96B]/50',
+            'bg-[#DDF4EB] text-[#155D4C] border-[#77C9A7]/50',
+            'bg-[#EAE6FF] text-[#51418A] border-[#B5A7F2]/50',
+            'bg-[#FFE2E5] text-[#853B4E] border-[#EF9AA9]/50',
+            'bg-[#DFF1FC] text-[#205B78] border-[#83C8E8]/50',
+            'bg-[#FBE7D9] text-[#80462A] border-[#EFB58D]/50',
+          ];
+
+          return (
+            <article key={card.id} className="overflow-hidden rounded-[26px] shadow-sm">
+              <button
+                type="button"
+                onClick={() => handleCardClick(card)}
+                aria-label={`Listen to ${card.title}: ${card.summary}`}
+                className={`w-full min-h-[148px] p-5 text-left flex items-center gap-4 border ${colorClasses[index % colorClasses.length]} hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] transition-all`}
               >
-                <span
-                  className="material-symbols-outlined text-[24px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  {card.icon}
+                <span className={`w-[68px] h-[68px] rounded-[22px] ${card.iconBg} flex items-center justify-center shrink-0 shadow-sm`}>
+                  <span className="material-symbols-outlined text-[36px]" aria-hidden="true" style={{ fontVariationSettings: "'FILL' 1" }}>
+                    {card.icon}
+                  </span>
                 </span>
-              </div>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-lg font-extrabold leading-snug">{card.title}</span>
+                  <span className="block text-sm font-semibold mt-1 opacity-85 leading-snug">{card.summary}</span>
+                  <span className="inline-flex items-center gap-1 mt-3 text-xs font-bold">
+                    <span className="material-symbols-outlined text-[17px]" aria-hidden="true">volume_up</span>
+                    వినండి • Listen
+                  </span>
+                </span>
+              </button>
               <button
                 type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCardClick(card);
-                }}
-                className="w-9 h-9 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-primary flex items-center justify-center active:scale-90 shadow-xs"
-                aria-label={`Listen to ${card.title}`}
+                onClick={(event) => handleOpenDetail(event, card)}
+                className="w-full min-h-[44px] flex items-center justify-center gap-1 bg-white text-primary text-xs font-bold border-x border-b border-surface-container-high rounded-b-[26px]"
               >
-                <span className="material-symbols-outlined text-[18px]">volume_up</span>
+                మరిన్ని వివరాలు • More details
+                <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
               </button>
-            </div>
-
-            <div className="flex flex-col mt-2">
-              <span className="text-sm font-bold text-primary leading-tight">
-                {card.title}
-              </span>
-              <span className="text-[11px] font-bold text-secondary mt-0.5">
-                {card.badge}
-              </span>
-              <span className="text-[10px] text-muted line-clamp-1">{card.subTitle}</span>
-
-              <button
-                type="button"
-                onClick={(e) => handleOpenDetail(e, card)}
-                className="mt-2 text-[11px] font-bold text-primary underline underline-offset-2 flex items-center gap-0.5"
-              >
-                <span>వివరాలు • Open</span>
-                <span className="material-symbols-outlined text-[13px]">arrow_forward</span>
-              </button>
-            </div>
-          </div>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
       {/* Action Buttons: Eligibility & 5-Step Guide */}

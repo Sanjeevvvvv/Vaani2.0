@@ -4,11 +4,30 @@ import { vi } from 'vitest';
 // Mock Web Audio API
 class MockAudioContext {
   state = 'suspended';
+  currentTime = 0;
   resume = vi.fn().mockResolvedValue(undefined);
+  close = vi.fn().mockResolvedValue(undefined);
   createBuffer = vi.fn().mockReturnValue({});
   createBufferSource = vi.fn().mockReturnValue({
     connect: vi.fn(),
     start: vi.fn(),
+  });
+  createOscillator = vi.fn().mockReturnValue({
+    type: 'sine',
+    frequency: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+    connect: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(),
+  });
+  createGain = vi.fn().mockReturnValue({
+    gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+    connect: vi.fn(),
+  });
+  createMediaStreamSource = vi.fn().mockReturnValue({ connect: vi.fn() });
+  createAnalyser = vi.fn().mockReturnValue({
+    fftSize: 256,
+    frequencyBinCount: 128,
+    getByteFrequencyData: vi.fn(),
   });
   destination = {};
 }

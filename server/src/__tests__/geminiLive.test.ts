@@ -3,9 +3,13 @@ import { processChatWithGemini, processVoiceWithGemini } from '../services/gemin
 import { config } from '../config.js';
 
 describe('Live Gemini Integration Test (Key-Gated)', () => {
-  const hasKey = Boolean(config.geminiApiKey && config.geminiApiKey.length > 5);
+  // These tests call the paid Gemini API and need outbound network access. Keep
+  // normal test runs deterministic; opt in explicitly with RUN_LIVE_GEMINI_TESTS=true.
+  const runLiveTests =
+    process.env.RUN_LIVE_GEMINI_TESTS === 'true' &&
+    Boolean(config.geminiApiKey && config.geminiApiKey.length > 5);
 
-  it.skipIf(!hasKey)('executes live grounding chat query against Gemini in Hindi', async () => {
+  it.skipIf(!runLiveTests)('executes live grounding chat query against Gemini in Hindi', async () => {
     const res = await processChatWithGemini(
       'प्रधानमंत्री उज्ज्वला योजना में कौन पात्र है?',
       'hi',
@@ -16,19 +20,28 @@ describe('Live Gemini Integration Test (Key-Gated)', () => {
     expect(res.language).toBe('hi');
   });
 
-  it.skipIf(!hasKey)('executes live voice understanding against Gemini with audio sample', async () => {
-    // Generate minimal PCM WAV base64
-    const wavHeader = Buffer.from([
-      0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00,
-      0x57, 0x41, 0x56, 0x45, 0x66, 0x6d, 0x74, 0x20,
-      0x10, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00,
-      0x44, 0xac, 0x00, 0x00, 0x88, 0x58, 0x01, 0x00,
-      0x02, 0x00, 0x10, 0x00, 0x64, 0x61, 0x74, 0x61,
-      0x00, 0x00, 0x00, 0x00
-    ]).toString('base64');
+  it.skipIf(!runLiveTests)('executes live voice understanding against Gemini with audio sample', async () => {
+    // Generate valid 0.5s 16kHz mono PCM WAV base64
+    const pcmData = Buffer.alloc(16000);
+    const wavHeader = Buffer.alloc(44);
+    wavHeader.write('RIFF', 0);
+    wavHeader.writeUInt32LE(36 + pcmData.length, 4);
+    wavHeader.write('WAVE', 8);
+    wavHeader.write('fmt ', 12);
+    wavHeader.writeUInt32LE(16, 16);
+    wavHeader.writeUInt16LE(1, 20);
+    wavHeader.writeUInt16LE(1, 22);
+    wavHeader.writeUInt32LE(16000, 24);
+    wavHeader.writeUInt32LE(32000, 28);
+    wavHeader.writeUInt16LE(2, 32);
+    wavHeader.writeUInt16LE(16, 34);
+    wavHeader.write('data', 36);
+    wavHeader.writeUInt32LE(pcmData.length, 40);
 
-    const res = await processVoiceWithGemini(wavHeader, 'audio/wav');
+    const wavBase64 = Buffer.concat([wavHeader, pcmData]).toString('base64');
+    const res = await processVoiceWithGemini(wavBase64, 'audio/wav');
     expect(res).toBeDefined();
+    expect(res.fallback).toBe(false);
     expect(res.answerText).toBeTruthy();
-  });
+  }, 20000);
 });

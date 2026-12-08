@@ -16,6 +16,7 @@ const renderWithProviders = (ui: React.ReactElement) => {
 describe('CompanionButton Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.restoreAllMocks();
     localStorage.clear();
   });
 
@@ -79,12 +80,15 @@ describe('CompanionButton Component', () => {
     expect(button).toBeDisabled();
   });
 
-  it('interrupts playback and starts listening when tapped in speaking state', async () => {
+  it('interrupts playback, tracks hold gesture, and stops cleanly on release from speaking state', async () => {
     const onStart = vi.fn().mockResolvedValue(undefined);
     const onStop = vi.fn().mockResolvedValue(undefined);
     const onInterrupt = vi.fn();
 
-    renderWithProviders(
+    const baseNow = 10000;
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(baseNow);
+
+    const { rerender } = renderWithProviders(
       <CompanionButton
         state="speaking"
         audioLevel={0}
@@ -98,17 +102,41 @@ describe('CompanionButton Component', () => {
     expect(button).toHaveClass('bg-emerald-700');
 
     await act(async () => {
-      fireEvent.pointerDown(button);
+      fireEvent.pointerDown(button, { pointerId: 1 });
     });
 
     expect(onInterrupt).toHaveBeenCalledTimes(1);
     expect(onStart).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <AudioProvider>
+        <LanguageProvider>
+          <CompanionButton
+            state="listening"
+            audioLevel={0.4}
+            onStartRecord={onStart}
+            onStopRecord={onStop}
+            onInterruptPlayback={onInterrupt}
+          />
+        </LanguageProvider>
+      </AudioProvider>
+    );
+
+    nowSpy.mockReturnValue(baseNow + 600);
+    await act(async () => {
+      fireEvent.pointerUp(button, { pointerId: 1 });
+    });
+
+    expect(onStop).toHaveBeenCalledTimes(1);
   });
 
   it('triggers hold-to-talk start on pointerdown and stop on pointerup after >=400ms', async () => {
     const onStart = vi.fn().mockResolvedValue(undefined);
     const onStop = vi.fn().mockResolvedValue(undefined);
     const onInterrupt = vi.fn();
+
+    const baseNow = 20000;
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(baseNow);
 
     const { rerender } = renderWithProviders(
       <CompanionButton
@@ -122,13 +150,11 @@ describe('CompanionButton Component', () => {
 
     const button = screen.getByRole('button');
 
-    // Pointer down starts listening
     await act(async () => {
       fireEvent.pointerDown(button, { pointerId: 1 });
     });
     expect(onStart).toHaveBeenCalledTimes(1);
 
-    // State becomes listening
     rerender(
       <AudioProvider>
         <LanguageProvider>
@@ -143,13 +169,121 @@ describe('CompanionButton Component', () => {
       </AudioProvider>
     );
 
-    // Simulate hold for 500ms
-    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 500);
+    nowSpy.mockReturnValue(baseNow + 500);
 
     await act(async () => {
       fireEvent.pointerUp(button, { pointerId: 1 });
     });
 
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('REGRESSION: handles quick tap (<400ms) while async getUserMedia is still resolving, then stops on second tap', async () => {
+    let resolveStart!: () => void;
+    const onStart = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveStart = resolve;
+        })
+    );
+    const onStop = vi.fn().mockResolvedValue(undefined);
+    const onInterrupt = vi.fn();
+
+    const baseNow = 30000;
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(baseNow);
+
+    const { rerender } = renderWithProviders(
+      <CompanionButton
+        state="idle"
+        audioLevel={0}
+        onStartRecord={onStart}
+        onStopRecord={onStop}
+        onInterruptPlayback={onInterrupt}
+      />
+    );
+
+    const button = screen.getByRole('button');
+
+    // Quick tap starts async getUserMedia (promise still pending, state is still 'idle')
+    act(() => {
+      fireEvent.pointerDown(button, { pointerId: 1 });
+    });
+    expect(onStart).toHaveBeenCalledTimes(1);
+
+    // Finger lifts 100ms later BEFORE getUserMedia resolves
+    nowSpy.mockReturnValue(baseNow + 100);
+    await act(async () => {
+      fireEvent.pointerUp(button, { pointerId: 1 });
+    });
+    expect(onStop).not.toHaveBeenCalled();
+
+    // Now getUserMedia finishes and parent enters listening state
+    await act(async () => {
+      resolveStart();
+    });
+    rerender(
+      <AudioProvider>
+        <LanguageProvider>
+          <CompanionButton
+            state="listening"
+            audioLevel={0.3}
+            onStartRecord={onStart}
+            onStopRecord={onStop}
+            onInterruptPlayback={onInterrupt}
+          />
+        </LanguageProvider>
+      </AudioProvider>
+    );
+
+    // Second tap stops tap-to-talk recording immediately
+    nowSpy.mockReturnValue(baseNow + 2500);
+    await act(async () => {
+      fireEvent.pointerDown(button, { pointerId: 2 });
+    });
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it('REGRESSION: pending hold release (>=400ms) during async getUserMedia stops as soon as start finishes', async () => {
+    let resolveStart!: () => void;
+    const onStart = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveStart = resolve;
+        })
+    );
+    const onStop = vi.fn().mockResolvedValue(undefined);
+    const onInterrupt = vi.fn();
+
+    const baseNow = 40000;
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(baseNow);
+
+    renderWithProviders(
+      <CompanionButton
+        state="idle"
+        audioLevel={0}
+        onStartRecord={onStart}
+        onStopRecord={onStop}
+        onInterruptPlayback={onInterrupt}
+      />
+    );
+
+    const button = screen.getByRole('button');
+
+    act(() => {
+      fireEvent.pointerDown(button, { pointerId: 1 });
+    });
+
+    // Release 600ms later while start is still pending
+    nowSpy.mockReturnValue(baseNow + 600);
+    await act(async () => {
+      fireEvent.pointerUp(button, { pointerId: 1 });
+    });
+    expect(onStop).not.toHaveBeenCalled();
+
+    // Once start finishes, pending stop fires automatically
+    await act(async () => {
+      resolveStart();
+    });
     expect(onStop).toHaveBeenCalledTimes(1);
   });
 

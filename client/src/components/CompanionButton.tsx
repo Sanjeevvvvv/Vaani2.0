@@ -12,12 +12,29 @@ interface CompanionButtonProps {
   disabled?: boolean;
 }
 
-// Pleasant Web Audio tone generation
-function playChime(type: 'start' | 'stop') {
+let sharedChimeCtx: AudioContext | null = null;
+
+function getChimeContext(): AudioContext | null {
   try {
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
+    if (!AudioCtx) return null;
+    if (!sharedChimeCtx || sharedChimeCtx.state === 'closed') {
+      sharedChimeCtx = new AudioCtx();
+    }
+    if (sharedChimeCtx.state === 'suspended') {
+      sharedChimeCtx.resume().catch(() => {});
+    }
+    return sharedChimeCtx;
+  } catch {
+    return null;
+  }
+}
+
+// Pleasant Web Audio tone generation using a single reused AudioContext
+function playChime(type: 'start' | 'stop') {
+  try {
+    const ctx = getChimeContext();
+    if (!ctx || typeof ctx.createOscillator !== 'function') return;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
@@ -30,7 +47,7 @@ function playChime(type: 'start' | 'stop') {
       osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.12);
     }
 
-    gain.gain.setValueAtTime(0.15, ctx.currentTime);
+    gain.gain.setValueAtTime(0.12, ctx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.15);
 
     osc.connect(gain);
@@ -38,7 +55,9 @@ function playChime(type: 'start' | 'stop') {
 
     osc.start();
     osc.stop(ctx.currentTime + 0.15);
-  } catch {}
+  } catch {
+    // AudioContext may be unavailable in test or restricted environments
+  }
 }
 
 function triggerHaptic() {
@@ -46,7 +65,9 @@ function triggerHaptic() {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate(40);
     }
-  } catch {}
+  } catch {
+    // Ignore unsupported vibration API errors
+  }
 }
 
 export const CompanionButton: React.FC<CompanionButtonProps> = ({
@@ -61,13 +82,11 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
   const pointerStartTimeRef = useRef<number>(0);
   const isTapModeActiveRef = useRef<boolean>(false);
   const pointerIdRef = useRef<number | null>(null);
+  const activeGestureRef = useRef<boolean>(false);
+  const isStartingRef = useRef<boolean>(false);
+  const pendingStopRef = useRef<boolean>(false);
+  const lastHandledInputTsRef = useRef<number>(0);
   const [isHeld, setIsHeld] = useState(false);
-
-  const startListening = useCallback(async () => {
-    playChime('start');
-    triggerHaptic();
-    await onStartRecord();
-  }, [onStartRecord]);
 
   const stopListening = useCallback(async () => {
     playChime('stop');
@@ -75,32 +94,65 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
     await onStopRecord();
   }, [onStopRecord]);
 
-  // Pointer Down (Mouse, Touch, Pen)
-  const handlePointerDown = async (e: React.PointerEvent<HTMLButtonElement>) => {
-    if (disabled || state === 'thinking') return;
-    e.preventDefault();
-
-    // If currently speaking, interrupt and start listening
-    if (state === 'speaking') {
-      onInterruptPlayback();
-      await startListening();
-      return;
+  const startListening = useCallback(async () => {
+    isStartingRef.current = true;
+    playChime('start');
+    triggerHaptic();
+    try {
+      await onStartRecord();
+    } finally {
+      isStartingRef.current = false;
     }
 
-    // If already in tap-to-talk listening mode, tap stops recording
-    if (state === 'listening' && isTapModeActiveRef.current) {
+    if (pendingStopRef.current) {
+      pendingStopRef.current = false;
       isTapModeActiveRef.current = false;
+      await stopListening();
+    }
+  }, [onStartRecord, stopListening]);
+
+  // Synchronize internal gesture flags when parent transitions back out of listening
+  useEffect(() => {
+    if ((state === 'idle' || state === 'thinking') && !isStartingRef.current && !activeGestureRef.current) {
+      isTapModeActiveRef.current = false;
+      pendingStopRef.current = false;
+      setIsHeld(false);
+    }
+  }, [state]);
+
+  // Pointer Down (Mouse, Touch, Pen)
+  const handlePointerDown = async (e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (disabled || state === 'thinking') return;
+    e.preventDefault();
+    lastHandledInputTsRef.current = Date.now();
+
+    // If currently listening and no hold gesture is active (e.g. tap-to-talk mode), tap stops recording
+    if (state === 'listening' && !activeGestureRef.current) {
+      isTapModeActiveRef.current = false;
+      pendingStopRef.current = false;
       setIsHeld(false);
       await stopListening();
       return;
     }
 
-    if (state === 'idle') {
+    if (state === 'idle' || state === 'speaking') {
+      if (isStartingRef.current) return;
+      if (state === 'speaking') {
+        onInterruptPlayback();
+      }
+
       pointerStartTimeRef.current = Date.now();
       pointerIdRef.current = e.pointerId;
+      activeGestureRef.current = true;
+      isTapModeActiveRef.current = false;
+      pendingStopRef.current = false;
+
       try {
         e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {}
+      } catch {
+        // Synthetic test events may omit pointer capture support
+      }
 
       setIsHeld(true);
       await startListening();
@@ -111,67 +163,119 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
   const handlePointerUp = async (e: React.PointerEvent<HTMLButtonElement>) => {
     if (disabled || state === 'thinking') return;
     e.preventDefault();
+    lastHandledInputTsRef.current = Date.now();
 
     if (pointerIdRef.current !== null) {
       try {
         e.currentTarget.releasePointerCapture(pointerIdRef.current);
-      } catch {}
+      } catch {
+        // Ignore if capture was already released
+      }
       pointerIdRef.current = null;
     }
 
-    if (state === 'listening' && isHeld) {
-      const duration = Date.now() - pointerStartTimeRef.current;
-      setIsHeld(false);
+    if (!activeGestureRef.current) return;
 
-      if (duration < 400) {
-        // Short tap (<400ms): switch to tap-to-talk mode (stay listening)
-        isTapModeActiveRef.current = true;
+    const duration = Date.now() - pointerStartTimeRef.current;
+    activeGestureRef.current = false;
+    setIsHeld(false);
+
+    if (duration < 400) {
+      // Short tap (<400ms): switch to tap-to-talk mode even if getUserMedia is still initializing
+      isTapModeActiveRef.current = true;
+      pendingStopRef.current = false;
+    } else {
+      isTapModeActiveRef.current = false;
+      if (isStartingRef.current) {
+        // Wait for startListening to finish, then stop immediately
+        pendingStopRef.current = true;
       } else {
-        // Hold-to-talk released (>=400ms): stop and send
-        isTapModeActiveRef.current = false;
         await stopListening();
       }
     }
   };
 
   const handlePointerCancel = async () => {
-    if (isHeld && state === 'listening') {
-      setIsHeld(false);
-      isTapModeActiveRef.current = false;
+    pointerIdRef.current = null;
+    if (!activeGestureRef.current && !isHeld) return;
+
+    activeGestureRef.current = false;
+    setIsHeld(false);
+    isTapModeActiveRef.current = false;
+
+    if (isStartingRef.current) {
+      pendingStopRef.current = true;
+    } else if (state === 'listening') {
       await stopListening();
     }
   };
 
   // Keyboard accessibility: Space / Enter hold vs tap
   const handleKeyDown = async (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      if (!isHeld && state === 'idle') {
-        e.preventDefault();
-        pointerStartTimeRef.current = Date.now();
-        setIsHeld(true);
-        await startListening();
-      } else if (state === 'speaking') {
-        e.preventDefault();
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (e.repeat || disabled || state === 'thinking') return;
+    e.preventDefault();
+    lastHandledInputTsRef.current = Date.now();
+
+    if (state === 'listening' && !activeGestureRef.current) {
+      isTapModeActiveRef.current = false;
+      pendingStopRef.current = false;
+      setIsHeld(false);
+      await stopListening();
+      return;
+    }
+
+    if ((state === 'idle' || state === 'speaking') && !activeGestureRef.current && !isStartingRef.current) {
+      if (state === 'speaking') {
         onInterruptPlayback();
-        await startListening();
       }
+      pointerStartTimeRef.current = Date.now();
+      activeGestureRef.current = true;
+      isTapModeActiveRef.current = false;
+      pendingStopRef.current = false;
+      setIsHeld(true);
+      await startListening();
     }
   };
 
   const handleKeyUp = async (e: React.KeyboardEvent<HTMLButtonElement>) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      if (isHeld && state === 'listening') {
-        e.preventDefault();
-        const duration = Date.now() - pointerStartTimeRef.current;
-        setIsHeld(false);
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    if (!activeGestureRef.current) return;
+    e.preventDefault();
+    lastHandledInputTsRef.current = Date.now();
 
-        if (duration < 400) {
-          isTapModeActiveRef.current = true;
-        } else {
-          isTapModeActiveRef.current = false;
-          await stopListening();
-        }
+    const duration = Date.now() - pointerStartTimeRef.current;
+    activeGestureRef.current = false;
+    setIsHeld(false);
+
+    if (duration < 400) {
+      isTapModeActiveRef.current = true;
+      pendingStopRef.current = false;
+    } else {
+      isTapModeActiveRef.current = false;
+      if (isStartingRef.current) {
+        pendingStopRef.current = true;
+      } else {
+        await stopListening();
       }
+    }
+  };
+
+  // Screen-reader / assistive-tech click fallback when no pointer/key gesture preceded it
+  const handleClick = async () => {
+    if (disabled || state === 'thinking') return;
+    if (Date.now() - lastHandledInputTsRef.current < 500) return;
+
+    if (state === 'listening') {
+      isTapModeActiveRef.current = false;
+      setIsHeld(false);
+      await stopListening();
+    } else if (state === 'idle' || state === 'speaking') {
+      if (state === 'speaking') {
+        onInterruptPlayback();
+      }
+      isTapModeActiveRef.current = true;
+      await startListening();
     }
   };
 
@@ -179,26 +283,28 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
   useEffect(() => {
     return () => {
       isTapModeActiveRef.current = false;
+      activeGestureRef.current = false;
+      pendingStopRef.current = false;
     };
   }, []);
 
   // UI state styling
-  let bgClass = 'bg-primary text-white shadow-ambient';
+  let bgClass = 'bg-[#F49A27] text-[#164A45] shadow-xl';
   let iconName = 'mic';
   let captionText = t('btn_idle');
   let ringClass = '';
 
   if (state === 'listening') {
-    bgClass = 'bg-teal-700 text-white shadow-hero';
+    bgClass = 'bg-[#0F5C63] text-white shadow-xl';
     iconName = 'mic';
     captionText = t('btn_listening');
     ringClass = 'ring-8 ring-secondary ring-offset-4 ring-offset-background animate-pulse';
   } else if (state === 'thinking') {
-    bgClass = 'bg-surface-container-highest text-ink shadow-sm';
+    bgClass = 'bg-[#F4EEE0] text-ink shadow-md';
     iconName = 'hourglass_empty';
     captionText = t('btn_thinking');
   } else if (state === 'speaking') {
-    bgClass = 'bg-emerald-700 text-white shadow-hero';
+    bgClass = 'bg-[#26775B] text-white shadow-xl';
     iconName = 'volume_up';
     captionText = t('btn_speaking');
     ringClass = 'ring-6 ring-emerald-300 ring-offset-2';
@@ -210,6 +316,12 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {captionText}
       </div>
+
+      {/* Colorful voice orb with soft concentric rings */}
+      <div className="relative w-72 h-72 max-w-full flex items-center justify-center">
+        <div className="absolute inset-0 rounded-full border-[3px] border-[#EFBF76]/80" aria-hidden="true" />
+        <div className="absolute inset-[14px] rounded-full border-[3px] border-[#8EC8C2]/75" aria-hidden="true" />
+        <div className="absolute inset-[28px] rounded-full border-[2px] border-primary/35" aria-hidden="true" />
 
       {/* Dominant Master Button */}
       <button
@@ -223,17 +335,18 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
         onPointerCancel={handlePointerCancel}
         onKeyDown={handleKeyDown}
         onKeyUp={handleKeyUp}
+        onClick={handleClick}
         onContextMenu={(e) => e.preventDefault()}
         style={{
           touchAction: 'none',
           userSelect: 'none',
           WebkitTouchCallout: 'none',
         }}
-        className={`relative w-[85%] max-w-[320px] h-[180px] sm:h-[200px] rounded-3xl flex flex-col items-center justify-center gap-3 transition-all duration-200 cursor-pointer active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/40 ${bgClass} ${ringClass}`}
+        className={`relative z-10 w-56 h-56 rounded-full flex flex-col items-center justify-center gap-2 transition-all duration-200 cursor-pointer active:scale-95 focus:outline-none focus:ring-4 focus:ring-primary/40 ${bgClass} ${ringClass}`}
       >
         {/* Waveform / Visual Bars in Listening State */}
         {state === 'listening' ? (
-          <div className="flex items-center gap-1.5 h-12">
+          <div className="flex items-center gap-1.5 h-12" aria-hidden="true">
             {[0.4, 0.8, 1.0, 0.7, 0.9, 0.5, 0.3].map((multiplier, idx) => {
               const height = Math.max(12, Math.min(44, audioLevel * 50 * multiplier + 10));
               return (
@@ -247,30 +360,31 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
           </div>
         ) : state === 'thinking' ? (
           /* Static 3 dots (no flashing) */
-          <div className="flex items-center gap-2 h-12">
+          <div className="flex items-center gap-2 h-12" aria-hidden="true">
             <span className="w-3 h-3 rounded-full bg-primary" />
             <span className="w-3 h-3 rounded-full bg-primary" />
             <span className="w-3 h-3 rounded-full bg-primary" />
           </div>
         ) : (
-          <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
-            <span className="material-symbols-outlined text-[44px]">{iconName}</span>
+          <div className="w-[92px] h-[92px] rounded-full bg-white/30 flex items-center justify-center shadow-inner">
+            <span className="material-symbols-outlined text-[54px]" aria-hidden="true">{iconName}</span>
           </div>
         )}
 
         {/* Caption beneath icon */}
-        <span className="text-sm sm:text-base font-bold text-center px-4 leading-tight">
+        <span className="text-sm font-extrabold text-center px-5 leading-tight max-w-[190px]">
           {captionText}
         </span>
       </button>
+      </div>
 
       {/* Subtext info */}
-      <p className="text-xs text-muted mt-2 text-center max-w-xs">
+      <p className="text-sm text-muted mt-1 text-center max-w-xs leading-relaxed">
         {state === 'speaking'
-          ? 'Tap button anytime to interrupt and ask a question.'
+          ? 'Tap the circle to stop listening and ask a question.'
           : state === 'listening'
-          ? 'Speak in any language (Telugu, Hindi, Tamil, Kannada, etc.)'
-          : 'Hold button while speaking, or tap once to start/stop.'}
+          ? 'Speak now. Release to send, or tap again when you are done.'
+          : 'Hold while you speak, or tap once to start and tap again to send.'}
       </p>
     </div>
   );

@@ -1,8 +1,9 @@
 import dotenv from 'dotenv';
 import path from 'path';
 
-// Load .env from server or root
+// Load .env from cwd, parent repo root, or default location
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+dotenv.config({ path: path.resolve(process.cwd(), '../.env') });
 dotenv.config();
 
 export const config = {
@@ -10,10 +11,10 @@ export const config = {
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction: process.env.NODE_ENV === 'production',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
-  geminiModel: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
   ttsProvider: process.env.TTS_PROVIDER || 'google',
   maxAudioSizeBytes: 2 * 1024 * 1024, // 2MB
-  maxAudioDurationSeconds: 20,
+  maxAudioDurationSeconds: 30,
   maxChatMessageChars: 500,
   supportedLanguages: [
     { code: 'en', bcp47: 'en-IN', name: 'English', nativeName: 'English' },

@@ -28,32 +28,26 @@ export const AudioProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   });
 
   const activeAudioElRef = useRef<HTMLAudioElement | null>(null);
+  const unlockCtxRef = useRef<AudioContext | null>(null);
 
-  // First-tap audio unlock
+  // First-tap audio unlock without leaking AudioContexts or cancelling queued speech
   const unlockAudio = () => {
     if (isUnlocked) return;
     try {
-      // 1. Unlock Web Audio API
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
       if (AudioCtx) {
-        const ctx = new AudioCtx();
-        if (ctx.state === 'suspended') {
-          ctx.resume();
+        if (!unlockCtxRef.current || unlockCtxRef.current.state === 'closed') {
+          unlockCtxRef.current = new AudioCtx();
         }
-        // Play tiny silent buffer
+        const ctx = unlockCtxRef.current;
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
         const buffer = ctx.createBuffer(1, 1, 22050);
         const source = ctx.createBufferSource();
         source.buffer = buffer;
         source.connect(ctx.destination);
         source.start(0);
-      }
-
-      // 2. Unlock SpeechSynthesis
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance('');
-        utterance.volume = 0;
-        window.speechSynthesis.speak(utterance);
       }
 
       setIsUnlocked(true);

@@ -12,18 +12,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnterApp }) => {
   const { langInfo, currentLanguage, setShowLanguageGrid, t } = useLanguage();
   const activeLang = currentLanguage === 'none' ? 'en' : currentLanguage;
 
-  const handleOrbTap = async () => {
+  const handleOrbTap = () => {
     if (!isUnlocked) {
       unlockAudio();
     }
-
-    // Request initial mic permission gracefully on first tap
-    try {
-      if (navigator?.mediaDevices?.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        stream.getTracks().forEach((track) => track.stop());
-      }
-    } catch {}
 
     // Speak welcoming greeting in current language
     speak(langInfo.greeting, activeLang);
@@ -48,7 +40,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnterApp }) => {
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary" />
           </span>
           <span className="material-symbols-outlined text-[18px]">volume_up</span>
-          <span className="text-xs font-bold text-ink">Sound ON</span>
+          <span className="text-xs font-bold text-ink">Audio guide</span>
         </div>
 
         <h1 className="text-2xl font-bold text-primary tracking-tight">
@@ -74,7 +66,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnterApp }) => {
           <button
             type="button"
             onClick={handleOrbTap}
-            aria-label="వాణిని వినండి - మాట్లాడటానికి ఇక్కడ నొక్కండి (Tap here to listen to Vaani)"
+            aria-label="వాణితో ప్రారంభించండి (Start with Vaani)"
             className="relative w-56 h-56 rounded-full bg-primary-container flex flex-col items-center justify-center shadow-xl active:scale-95 transition-all duration-200 cursor-pointer overflow-hidden p-2 group focus:outline-none"
           >
             {/* Subtle Kolam / Geometric Overlay */}
@@ -140,9 +132,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnterApp }) => {
             {/* Audio Wave Pill */}
             <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-lowest/95 shadow-xs">
               <span className="material-symbols-outlined text-secondary text-base animate-bounce">
-                mic
+                play_arrow
               </span>
-              <span className="text-xs font-bold text-primary">మాట్లాడండి • Tap</span>
+              <span className="text-xs font-bold text-primary">ప్రారంభించండి • Start</span>
             </div>
 
             {/* Rim Audio Badge */}
@@ -155,10 +147,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onEnterApp }) => {
         {/* Spoken Action Callout */}
         <div className="flex flex-col items-center text-center mt-3 px-2">
           <h2 className="text-lg font-bold text-ink leading-snug">
-            ఇక్కడ తాకండి, వాణి మీతో మాట్లాడుతుంది
+            వాణితో ప్రారంభించండి
           </h2>
           <p className="text-xs text-muted mt-0.5">
-            Tap anywhere on the circle to start listening
+            Tap to hear a welcome and open the voice guide
           </p>
 
           <button

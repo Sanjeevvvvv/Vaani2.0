@@ -59,23 +59,31 @@ export const LanguageModal: React.FC = () => {
 
         {/* 8 Regional Language Tiles Grid */}
         <div className="grid grid-cols-2 gap-3 my-4">
-          {(Object.keys(LANGUAGES) as LanguageCode[]).map((code) => {
+          {(Object.keys(LANGUAGES) as LanguageCode[]).map((code, index) => {
             const info = LANGUAGES[code];
             const isSelected = selectedLang === code;
+            const tileColors = [
+              'bg-[#FFF0D7]',
+              'bg-[#DDF4EB]',
+              'bg-[#EAE6FF]',
+              'bg-[#FFE2E5]',
+              'bg-[#DFF1FC]',
+              'bg-[#FBE7D9]',
+              'bg-[#E5F2D8]',
+              'bg-[#FCE8F3]',
+            ];
 
             return (
-              <div
+              <button
                 key={code}
-                role="button"
-                tabIndex={0}
+                type="button"
                 onClick={() => handleTileClick(code)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') handleTileClick(code);
-                }}
-                className={`relative flex flex-col justify-between p-3.5 rounded-20 min-h-[130px] border-2 cursor-pointer transition-all ${
+                aria-pressed={isSelected}
+                aria-label={`Choose ${info.name}. Tap to hear a greeting.`}
+                className={`relative flex flex-col justify-between p-4 rounded-[24px] min-h-[142px] border-2 text-left transition-all active:scale-[0.98] ${
                   isSelected
-                    ? 'bg-surface-container-low border-primary shadow-sm'
-                    : 'bg-surface-container-lowest border-transparent hover:border-outline-variant/60 shadow-xs'
+                    ? `${tileColors[index % tileColors.length]} border-primary shadow-md ring-2 ring-primary/15`
+                    : `${tileColors[index % tileColors.length]} border-white/80 hover:border-primary/40 shadow-sm`
                 }`}
               >
                 {/* Selection & Speaker Row */}
@@ -89,21 +97,14 @@ export const LanguageModal: React.FC = () => {
                     <span />
                   )}
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleTileClick(code);
-                    }}
-                    className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
-                      isSelected
-                        ? 'bg-secondary text-on-secondary shadow-sm'
-                        : 'bg-surface-container-high text-primary hover:bg-surface-container-highest'
+                  <span
+                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                      isSelected ? 'bg-primary text-on-primary shadow-sm' : 'bg-white/80 text-primary'
                     }`}
-                    aria-label={`Listen to ${info.name}`}
+                    aria-hidden="true"
                   >
-                    <span className="material-symbols-outlined text-[18px]">volume_up</span>
-                  </button>
+                    <span className="material-symbols-outlined text-[20px]">volume_up</span>
+                  </span>
                 </div>
 
                 {/* Language Name */}
@@ -117,7 +118,7 @@ export const LanguageModal: React.FC = () => {
                   </span>
                   <span className="text-xs text-muted font-medium">{info.name}</span>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

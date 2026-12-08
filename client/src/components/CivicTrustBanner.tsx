@@ -1,8 +1,39 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
-export const CivicTrustBanner: React.FC = () => {
+export const CivicTrustBanner: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const { t } = useLanguage();
+
+  if (compact) {
+    return (
+      <aside
+        aria-label="Government information notice"
+        className="w-full rounded-xl bg-tertiary-fixed/25 border border-tertiary/15 px-3 py-2 flex items-center gap-2.5"
+      >
+        <span
+          className="material-symbols-outlined text-[19px] text-tertiary shrink-0"
+          aria-hidden="true"
+        >
+          verified_user
+        </span>
+        <span className="text-[11px] font-semibold text-ink/80 flex-1 leading-snug">
+          {t('trust_banner')}
+        </span>
+        <a
+          href="https://www.myscheme.gov.in"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-0.5 text-[11px] font-bold text-primary hover:underline shrink-0"
+          aria-label="Visit official national scheme portal myscheme.gov.in"
+        >
+          myscheme.gov.in
+          <span className="material-symbols-outlined text-[13px]" aria-hidden="true">
+            open_in_new
+          </span>
+        </a>
+      </aside>
+    );
+  }
 
   return (
     <aside

@@ -86,11 +86,6 @@ export const StepsScreen: React.FC = () => {
     speak(steps[newIdx].spokenText, activeLang);
   };
 
-  const handlePlayCurrentStep = () => {
-    if (!isUnlocked) unlockAudio();
-    speak(currentStep.spokenText, activeLang);
-  };
-
   return (
     <div className="flex flex-col w-full max-w-md mx-auto px-4 py-2 pb-24">
       {/* Header Stepper Title */}
@@ -112,110 +107,53 @@ export const StepsScreen: React.FC = () => {
         </p>
       </div>
 
-      {/* 5-Stage Stepper Progress Tracker (Zero-literacy pictorial icons) */}
-      <div className="w-full bg-surface-container-lowest rounded-20 p-3 shadow-xs border border-surface-container-high mb-3">
-        <div className="grid grid-cols-5 gap-1 items-center">
-          {steps.map((s, idx) => {
-            const isCompleted = idx < currentStepIdx;
-            const isCurrent = idx === currentStepIdx;
-
-            return (
-              <button
-                key={s.step}
-                type="button"
-                onClick={() => handleStepChange(idx)}
-                className="flex flex-col items-center gap-1 p-1 rounded-xl transition-all active:scale-95"
-                title={`Step ${s.step}: ${s.title}`}
-                aria-label={`Step ${s.step}: ${s.title}`}
-              >
-                <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                    isCompleted
-                      ? 'bg-primary text-on-primary shadow-xs'
-                      : isCurrent
-                      ? 'bg-secondary text-on-secondary ring-2 ring-secondary-fixed scale-110 shadow-sm'
-                      : 'bg-surface-container-high text-muted'
-                  }`}
-                >
-                  <span
-                    className="material-symbols-outlined text-[20px]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    {isCompleted ? 'check' : s.icon}
-                  </span>
-                </div>
-                <span
-                  className={`text-[10px] font-bold truncate max-w-full ${
-                    isCurrent ? 'text-secondary' : isCompleted ? 'text-primary' : 'text-muted'
-                  }`}
-                >
-                  {s.step}. {s.title.split(' ')[0]}
-                </span>
-              </button>
-            );
-          })}
+      {/* Every step is a large tap-to-hear card */}
+      <div className="flex items-end justify-between px-1 mb-3">
+        <div>
+          <h2 className="text-lg font-extrabold text-ink">ఒక్కో దశను తెలుసుకోండి</h2>
+          <p className="text-xs text-muted mt-0.5">ఏ కార్డునైనా నొక్కితే వినిపిస్తుంది</p>
         </div>
+        <span className="text-xs font-bold text-primary bg-primary/10 px-3 py-2 rounded-full">
+          {currentStepIdx + 1} / {steps.length} చూశారు
+        </span>
       </div>
 
-      {/* Current Step Active Card */}
-      <div className="bg-surface-container-lowest rounded-20 p-4 shadow-sm border border-surface-container-high flex flex-col gap-3 mb-4">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center shrink-0 shadow-xs">
-              <span
-                className="material-symbols-outlined text-[28px]"
-                style={{ fontVariationSettings: "'FILL' 1" }}
-              >
-                {currentStep.icon}
+      <div className="flex flex-col gap-3 mb-4">
+        {steps.map((step, idx) => {
+          const colors = [
+            'bg-[#FFF0D7] text-[#814411] border-[#F8C96B]/50',
+            'bg-[#DDF4EB] text-[#155D4C] border-[#77C9A7]/50',
+            'bg-[#EAE6FF] text-[#51418A] border-[#B5A7F2]/50',
+            'bg-[#DFF1FC] text-[#205B78] border-[#83C8E8]/50',
+            'bg-[#FFE2E5] text-[#853B4E] border-[#EF9AA9]/50',
+          ];
+
+          return (
+            <button
+              key={step.step}
+              type="button"
+              onClick={() => handleStepChange(idx)}
+              aria-current={currentStepIdx === idx ? 'step' : undefined}
+              aria-label={`Listen to step ${step.step}: ${step.title}. ${step.description}`}
+              className={`w-full min-h-[138px] rounded-[26px] p-5 text-left flex items-center gap-4 border shadow-sm hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] transition-all ${colors[idx % colors.length]} ${currentStepIdx === idx ? 'ring-2 ring-primary ring-offset-2' : ''}`}
+            >
+              <span className="w-[68px] h-[68px] rounded-[22px] bg-white/75 flex items-center justify-center shrink-0 shadow-sm">
+                <span className="material-symbols-outlined text-[36px]" aria-hidden="true" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  {step.icon}
+                </span>
               </span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-xs font-bold text-secondary">{currentStep.subTitle}</span>
-              <h2 className="text-base font-bold text-ink leading-tight">
-                {currentStep.title}
-              </h2>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handlePlayCurrentStep}
-            className="w-11 h-11 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-primary flex items-center justify-center active:scale-90 transition-transform shadow-xs"
-            aria-label="Listen to this step"
-          >
-            <span className="material-symbols-outlined text-[22px]">volume_up</span>
-          </button>
-        </div>
-
-        {/* Step Explanation Text */}
-        <div className="p-3 bg-surface-container rounded-xl">
-          <p className="text-xs text-ink leading-relaxed font-medium">
-            {currentStep.description}
-          </p>
-        </div>
-
-        {/* Navigation Arrows (Prev / Next) */}
-        <div className="flex items-center justify-between gap-3 pt-2">
-          <button
-            type="button"
-            disabled={currentStepIdx === 0}
-            onClick={() => handleStepChange(currentStepIdx - 1)}
-            className="flex-1 min-h-[48px] rounded-full bg-surface-container-high hover:bg-surface-container-highest disabled:opacity-30 text-ink font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all"
-          >
-            <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-            <span>మునుపటిది (Back)</span>
-          </button>
-
-          <button
-            type="button"
-            disabled={currentStepIdx === steps.length - 1}
-            onClick={() => handleStepChange(currentStepIdx + 1)}
-            className="flex-1 min-h-[48px] rounded-full bg-primary hover:bg-primary-hover disabled:opacity-30 text-on-primary font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all shadow-xs"
-          >
-            <span>తరువాతి దశ (Next)</span>
-            <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-          </button>
-        </div>
+              <span className="flex-1 min-w-0">
+                <span className="block text-xs font-extrabold uppercase tracking-wide opacity-75">దశ {step.step}</span>
+                <span className="block text-lg font-extrabold leading-snug mt-0.5">{step.title}</span>
+                <span className="block text-sm font-semibold opacity-85 leading-snug mt-1">{step.description}</span>
+                <span className="inline-flex items-center gap-1 mt-3 text-xs font-bold">
+                  <span className="material-symbols-outlined text-[17px]" aria-hidden="true">volume_up</span>
+                  వినండి • Listen
+                </span>
+              </span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Near Me Google Maps Search Links */}
