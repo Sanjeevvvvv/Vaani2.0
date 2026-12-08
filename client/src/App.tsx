@@ -14,7 +14,9 @@ import { EligibilityScreen } from './pages/EligibilityScreen';
 import { TabType, ScreenMode } from './types';
 
 const MainAppContent: React.FC = () => {
-  const [screenMode, setScreenMode] = useState<ScreenMode>('welcome');
+  // Open directly on the main, listen-first interface so the useful screen is
+  // visible immediately on phones and shared demo links.
+  const [screenMode, setScreenMode] = useState<ScreenMode>('main');
   const [activeTab, setActiveTab] = useState<TabType>('ask');
 
   const handleEnterApp = () => {
@@ -31,7 +33,8 @@ const MainAppContent: React.FC = () => {
   };
 
   const handleLogoClick = () => {
-    setScreenMode('welcome');
+    setScreenMode('main');
+    setActiveTab('ask');
   };
 
   return (

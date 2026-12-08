@@ -312,9 +312,9 @@ export const AskScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col items-center min-h-[calc(100vh-140px)] pb-24 px-4 w-full max-w-lg mx-auto">
+    <div className="flex flex-col items-center min-h-[calc(100vh-140px)] pb-28 px-4 w-full max-w-xl mx-auto">
       {/* Top Civic Trust Note */}
-      <CivicTrustBanner compact />
+      <div className="hidden sm:block w-full"><CivicTrustBanner compact /></div>
 
       {/* Mic Denied / Blocked Fallback Card */}
       {isBlocked && (
@@ -328,12 +328,15 @@ export const AskScreen: React.FC = () => {
       )}
 
       {/* DOMINANT COMPANION BUTTON (Hold-to-talk / Tap-to-talk) */}
-      <div className="w-full text-center mt-5 mb-1" aria-live="polite">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-primary leading-tight">
+      <div className="w-full text-center mt-5 mb-0" aria-live="polite">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F625C] leading-tight">
           మాట్లాడండి
         </h1>
         <p className="text-xl sm:text-2xl font-semibold text-ink mt-1">Speak now</p>
-        <p className="text-sm text-muted mt-2">Tap the microphone, then ask about a government scheme</p>
+        <button type="button" onClick={() => speak('మాట్లాడండి. Speak now. Tap the microphone and ask about a government scheme.', currentLanguage === 'none' ? 'en' : currentLanguage)} className="inline-flex items-center gap-2 text-base text-ink mt-2 rounded-full px-4 py-1.5 hover:bg-[#F7EAD0]">
+          <span className="material-symbols-outlined text-[#E59A36]">volume_up</span>
+          <span>Tap to hear this</span>
+        </button>
       </div>
       <CompanionButton
         state={buttonState}
@@ -344,7 +347,7 @@ export const AskScreen: React.FC = () => {
       />
 
       {/* Spoken Language Safety Net Chip */}
-      <div className="my-2">
+      <div className="my-0">
         <LanguageSafetyChip
           language={currentLanguage}
           onOpenGrid={() => setShowLanguageGrid(true)}
@@ -355,21 +358,21 @@ export const AskScreen: React.FC = () => {
       <section className="w-full mt-4 mb-3" aria-labelledby="quick-questions-title">
         <div className="flex items-end justify-between gap-3 mb-3 px-1">
           <div>
-            <h2 id="quick-questions-title" className="text-xl font-extrabold text-ink">
-              Or choose a question
+          <h2 id="quick-questions-title" className="text-xl font-extrabold text-ink">
+              Choose a topic
             </h2>
-            <p className="text-sm text-muted mt-0.5">Tap a big card to hear it spoken</p>
+            <p className="text-sm text-muted mt-0.5">లేదా ఒక అంశాన్ని ఎంచుకోండి • Tap a card to hear it</p>
           </div>
           <span className="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">
             touch_app
           </span>
         </div>
-        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 sm:gap-4">
           {langInfo.sampleQuestions.map((question, index) => {
             const choices = [
-              { icon: 'propane_tank', color: 'bg-[#FFF0D7] text-[#814411]', accent: 'bg-[#F8C96B]' },
-              { icon: 'description', color: 'bg-[#DDF4EB] text-[#155D4C]', accent: 'bg-[#77C9A7]' },
-              { icon: 'groups', color: 'bg-[#EAE6FF] text-[#51418A]', accent: 'bg-[#B5A7F2]' },
+              { icon: 'propane_tank', color: 'bg-[#C4E99A] text-[#194D36]', accent: 'bg-[#8AC95A]' },
+              { icon: 'volunteer_activism', color: 'bg-[#BDEBFA] text-[#155D72]', accent: 'bg-[#70C9E2]' },
+              { icon: 'school', color: 'bg-[#E2D1FF] text-[#503A80]', accent: 'bg-[#B69AE7]' },
             ];
             const choice = choices[index % choices.length];
 
@@ -382,11 +385,11 @@ export const AskScreen: React.FC = () => {
                   const activeLang = currentLanguage === 'none' ? 'en' : currentLanguage;
                   speak(question, activeLang);
                 }}
-                className={`group min-h-[148px] rounded-[26px] p-4 text-left flex flex-col justify-between shadow-sm border border-white/70 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 ${choice.color}`}
+                className={`group min-h-[132px] sm:min-h-[160px] rounded-[26px] p-4 sm:p-5 text-left flex flex-col justify-between shadow-sm border-2 border-black/10 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 ${choice.color}`}
                 aria-label={`Hear question: ${question}`}
               >
-                <span className={`w-12 h-12 rounded-2xl ${choice.accent} flex items-center justify-center shadow-sm`}>
-                  <span className="material-symbols-outlined text-[28px]" aria-hidden="true">
+                <span className={`w-14 h-14 sm:w-16 sm:h-16 rounded-[20px] ${choice.accent} flex items-center justify-center shadow-sm`}>
+                  <span className="material-symbols-outlined text-[34px] sm:text-[40px]" aria-hidden="true" style={{ fontVariationSettings: "'FILL' 1" }}>
                     {choice.icon}
                   </span>
                 </span>

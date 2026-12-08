@@ -43,28 +43,28 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
   return (
     <nav
       aria-label="Main Navigation"
-      className="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-xl border-t border-surface-container-high pb-safe shadow-[0_-4px_20px_rgba(31,41,51,0.08)]"
+      className="fixed bottom-0 inset-x-0 z-40 bg-[#0F625C] text-white border-t border-white/15 pb-safe shadow-[0_-5px_24px_rgba(15,98,92,0.18)]"
     >
       <div className="max-w-md mx-auto flex items-center justify-around h-20 px-2">
         {navItems.map((item) => {
           const isActive = currentTab === item.tab;
           return (
-            <button
+        <button
               key={item.tab}
               type="button"
               onClick={() => handleTabClick(item.tab, item.label)}
               aria-current={isActive ? 'page' : undefined}
               className={`flex flex-col items-center justify-center min-w-[80px] min-h-[56px] py-1.5 px-3 rounded-2xl transition-all ${
                 isActive
-                  ? 'text-primary font-bold'
-                  : 'text-muted hover:text-ink active:scale-95'
+                  ? 'text-white font-bold'
+                  : 'text-white/70 hover:text-white active:scale-95'
               }`}
             >
               <div
                 className={`w-12 h-9 flex items-center justify-center rounded-full transition-all ${
                   isActive
-                    ? 'bg-primary-container text-on-primary shadow-xs'
-                    : 'bg-transparent text-muted'
+                    ? 'bg-white/15 text-white shadow-xs'
+                    : 'bg-transparent text-white/75'
                 }`}
               >
                 <span
@@ -77,7 +77,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
               <span className="text-[13px] tracking-tight leading-tight mt-0.5">
                 {item.label}
               </span>
-              <span className="text-[10px] text-muted/70 leading-none">
+              <span className="text-[10px] text-white/65 leading-none">
                 {item.enSubtitle}
               </span>
             </button>
