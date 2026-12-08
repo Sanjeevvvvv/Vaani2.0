@@ -12,7 +12,7 @@ export interface LanguageInfo {
 
 export type TabType = 'ask' | 'learn' | 'steps';
 
-export type ScreenMode = 'welcome' | 'main' | 'eligibility';
+export type ScreenMode = 'welcome' | 'main' | 'eligibility' | 'age-finder';
 
 export interface VoiceApiResponse {
   transcript: string;

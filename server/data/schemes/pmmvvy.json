@@ -6,14 +6,14 @@
   "description": "Pradhan Mantri Matru Vandana Yojana is a maternity benefit program providing conditional cash incentives via Direct Benefit Transfer (DBT) directly into the bank accounts of pregnant women and lactating mothers for health, nutrition, and partial wage compensation.",
   "official_url": "https://pmmvy.wcd.gov.in",
   "source_url": "https://wcd.nic.in/schemes/pradhan-mantri-matru-vandana-yojana",
-  "last_checked": "2026-03-30",
+  "last_checked": "2026-12-08",
   "verify": false,
   "benefits": [
     "First Live Child: Rs. 5,000 cash incentive in two installments (Rs. 3,000 upon early pregnancy registration and at least 1 ANC checkup; Rs. 2,000 after child birth registration and completion of first cycle of immunizations)",
     "Second Child (if Girl Child): Rs. 6,000 cash incentive in a single installment after birth registration and immunizations under Mission Shakti to discourage female foeticide and promote girl child education and nutrition"
   ],
   "eligibility": [
-    "Pregnant Women and Lactating Mothers (PW&LM) who are Indian citizens aged 19 years and above",
+    "Pregnant women and lactating mothers (PW&LM) aged 18 years and 7 months to under 55 years at the time of childbirth",
     "Belonging to socially and economically disadvantaged categories (SC/ST, BPL/EWS, PMAY beneficiaries, PMJAY e-card holders, MGNREGA job card holders, pregnant Divyangjan)",
     "Women in regular employment with Central or State Government or Public Sector Undertakings (PSUs) or those receiving similar maternity benefits under any law are excluded"
   ],

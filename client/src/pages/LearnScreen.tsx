@@ -5,6 +5,7 @@ import { CivicTrustBanner } from '../components/CivicTrustBanner';
 
 interface LearnScreenProps {
   onOpenEligibility: () => void;
+  onOpenAgeFinder: () => void;
   onOpenSteps: () => void;
 }
 
@@ -21,6 +22,7 @@ interface DashboardCard {
 
 export const LearnScreen: React.FC<LearnScreenProps> = ({
   onOpenEligibility,
+  onOpenAgeFinder,
   onOpenSteps,
 }) => {
   const { currentLanguage } = useLanguage();
@@ -247,6 +249,23 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
 
       {/* Action Buttons: Eligibility & 5-Step Guide */}
       <div className="flex flex-col gap-2.5 mb-4">
+        <button
+          type="button"
+          onClick={onOpenAgeFinder}
+          className="w-full min-h-[68px] rounded-[22px] border-2 border-[#83B65C] bg-[#DDF2C8] p-3.5 text-left text-[#285B32] shadow-sm flex items-center justify-between gap-3 active:scale-[0.99] transition-all"
+        >
+          <span className="flex items-center gap-3">
+            <span className="w-11 h-11 shrink-0 rounded-2xl bg-[#A4D878] flex items-center justify-center">
+              <span className="material-symbols-outlined text-[26px]" style={{ fontVariationSettings: "'FILL' 1" }} aria-hidden="true">calendar_month</span>
+            </span>
+            <span className="flex flex-col">
+              <span className="text-sm font-extrabold">వయస్సుతో పథకాలు కనుగొనండి</span>
+              <span className="text-xs font-semibold mt-0.5">Find schemes by age • Age is only one rule</span>
+            </span>
+          </span>
+          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_forward</span>
+        </button>
+
         {/* Do I qualify? Flow to Screen 10 */}
         <button
           type="button"

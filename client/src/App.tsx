@@ -11,6 +11,7 @@ import { AskScreen } from './pages/AskScreen';
 import { LearnScreen } from './pages/LearnScreen';
 import { StepsScreen } from './pages/StepsScreen';
 import { EligibilityScreen } from './pages/EligibilityScreen';
+import { AgeSchemeFinder } from './pages/AgeSchemeFinder';
 import { TabType, ScreenMode } from './types';
 
 const MainAppContent: React.FC = () => {
@@ -25,6 +26,10 @@ const MainAppContent: React.FC = () => {
 
   const handleOpenEligibility = () => {
     setScreenMode('eligibility');
+  };
+
+  const handleOpenAgeFinder = () => {
+    setScreenMode('age-finder');
   };
 
   const handleOpenSteps = () => {
@@ -67,6 +72,7 @@ const MainAppContent: React.FC = () => {
             {activeTab === 'learn' && (
               <LearnScreen
                 onOpenEligibility={handleOpenEligibility}
+                onOpenAgeFinder={handleOpenAgeFinder}
                 onOpenSteps={handleOpenSteps}
               />
             )}
@@ -79,6 +85,10 @@ const MainAppContent: React.FC = () => {
             onBack={() => setScreenMode('main')}
             onOpenSteps={handleOpenSteps}
           />
+        )}
+
+        {screenMode === 'age-finder' && (
+          <AgeSchemeFinder onBack={() => setScreenMode('main')} />
         )}
       </main>
 
