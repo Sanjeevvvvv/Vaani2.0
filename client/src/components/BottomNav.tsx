@@ -19,24 +19,24 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
     }
   };
 
-  const navItems: { tab: TabType; icon: string; label: string; enSubtitle: string }[] = [
+  const navItems: { tab: TabType; icon: string; label: string; subtitle: string }[] = [
     {
       tab: 'ask',
       icon: 'mic',
       label: t('nav_ask'),
-      enSubtitle: 'Ask by Voice',
+      subtitle: t('nav_ask_hint'),
     },
     {
       tab: 'learn',
       icon: 'menu_book',
       label: t('nav_learn'),
-      enSubtitle: 'Overview & Info',
+      subtitle: t('nav_learn_hint'),
     },
     {
       tab: 'steps',
       icon: 'checklist',
       label: t('nav_steps'),
-      enSubtitle: 'Process & Steps',
+      subtitle: t('nav_steps_hint'),
     },
   ];
 
@@ -78,7 +78,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentTab, onSelectTab })
                 {item.label}
               </span>
               <span className="text-[10px] text-white/65 leading-none">
-                {item.enSubtitle}
+                {item.subtitle}
               </span>
             </button>
           );

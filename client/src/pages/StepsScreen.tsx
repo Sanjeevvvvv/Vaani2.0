@@ -14,7 +14,7 @@ interface StepItem {
 }
 
 export const StepsScreen: React.FC = () => {
-  const { currentLanguage } = useLanguage();
+  const { currentLanguage, t } = useLanguage();
   const activeLang = currentLanguage === 'none' ? 'en' : currentLanguage;
   const { speak, isUnlocked, unlockAudio } = useAudio();
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
@@ -160,7 +160,7 @@ export const StepsScreen: React.FC = () => {
       <div className="bg-surface-container-lowest rounded-20 p-3.5 shadow-xs border border-surface-container-high flex flex-col gap-2.5 mb-3">
         <div className="flex items-center gap-2">
           <span className="material-symbols-outlined text-primary text-[20px]">near_me</span>
-          <span className="text-xs font-bold text-primary">సమీప కేంద్రాలను కనుగొనండి (Find Nearest):</span>
+          <span className="text-xs font-bold text-primary">{t('find_nearest')}</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2">
@@ -171,7 +171,7 @@ export const StepsScreen: React.FC = () => {
             className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-ink text-xs font-bold flex items-center gap-2 active:scale-98 transition-all"
           >
             <span className="material-symbols-outlined text-secondary text-[18px]">local_gas_station</span>
-            <span className="truncate">గ్యాస్ ఏజెన్సీలు</span>
+            <span className="truncate">{t('gas_agencies')}</span>
           </a>
 
           <a
@@ -181,7 +181,7 @@ export const StepsScreen: React.FC = () => {
             className="p-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-ink text-xs font-bold flex items-center gap-2 active:scale-98 transition-all"
           >
             <span className="material-symbols-outlined text-primary text-[18px]">store</span>
-            <span className="truncate">CSC కేంద్రాలు</span>
+            <span className="truncate">{t('csc_centers')}</span>
           </a>
         </div>
       </div>
@@ -194,7 +194,7 @@ export const StepsScreen: React.FC = () => {
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-bold text-primary">ఉచిత హెల్ప్‌లైన్: 1800 266 6696</span>
-            <span className="text-[11px] text-muted">24x7 National Support (Toll Free)</span>
+            <span className="text-[11px] text-muted">{t('national_support')}</span>
           </div>
         </div>
         <a

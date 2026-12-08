@@ -1,8 +1,10 @@
 import React from 'react';
 import { useAudio } from '../context/AudioContext';
+import { useLanguage } from '../context/LanguageContext';
 
 export const AudioToast: React.FC = () => {
   const { currentCaption, isPlaying, replayLast, stopSpeech } = useAudio();
+  const { t } = useLanguage();
 
   if (!currentCaption) return null;
 
@@ -29,7 +31,7 @@ export const AudioToast: React.FC = () => {
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-[11px] font-bold text-tertiary-fixed tracking-wide uppercase">
-              {isPlaying ? 'Spoken Guidance' : 'Last Spoken'}
+              {isPlaying ? t('spoken_guidance') : t('last_spoken')}
             </span>
             <p className="text-xs text-inverse-on-surface line-clamp-2 font-medium leading-snug">
               "{currentCaption}"
@@ -42,8 +44,8 @@ export const AudioToast: React.FC = () => {
             type="button"
             onClick={replayLast}
             className="w-8 h-8 rounded-full bg-inverse-on-surface/10 hover:bg-inverse-on-surface/25 flex items-center justify-center text-inverse-on-surface active:scale-90 transition-transform"
-            title="Hear again"
-            aria-label="Hear again"
+            title={t('hear_again')}
+            aria-label={t('hear_again')}
           >
             <span className="material-symbols-outlined text-[18px]">replay</span>
           </button>
@@ -51,8 +53,8 @@ export const AudioToast: React.FC = () => {
             type="button"
             onClick={stopSpeech}
             className="w-8 h-8 rounded-full bg-inverse-on-surface/10 hover:bg-inverse-on-surface/25 flex items-center justify-center text-inverse-on-surface active:scale-90 transition-transform"
-            title="Close captions"
-            aria-label="Close captions"
+            title={t('close_captions')}
+            aria-label={t('close_captions')}
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>

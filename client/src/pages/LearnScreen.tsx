@@ -25,7 +25,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
   onOpenAgeFinder,
   onOpenSteps,
 }) => {
-  const { currentLanguage } = useLanguage();
+  const { currentLanguage, t } = useLanguage();
   const activeLang = currentLanguage === 'none' ? 'en' : currentLanguage;
   const { speak, isUnlocked, unlockAudio } = useAudio();
   const [activeModalCard, setActiveModalCard] = useState<DashboardCard | null>(null);
@@ -194,7 +194,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
       <div className="flex items-end justify-between px-1 mb-3">
         <div>
           <h2 className="text-lg font-extrabold text-ink">పథకం ముఖ్యాంశాలు</h2>
-          <p className="text-xs text-muted mt-0.5">Tap a big card to hear it</p>
+          <p className="text-xs text-muted mt-0.5">{t('tap_card_hear')}</p>
         </div>
         <span className="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">
           touch_app
@@ -260,7 +260,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
             </span>
             <span className="flex flex-col">
               <span className="text-sm font-extrabold">వయస్సుతో పథకాలు కనుగొనండి</span>
-              <span className="text-xs font-semibold mt-0.5">Find schemes by age • Age is only one rule</span>
+              <span className="text-xs font-semibold mt-0.5">{t('find_by_age')} • {t('age_only_rule')}</span>
             </span>
           </span>
           <span className="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_forward</span>
@@ -391,7 +391,7 @@ export const LearnScreen: React.FC<LearnScreenProps> = ({
                 className="flex-1 min-h-[44px] rounded-full bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs flex items-center justify-center gap-2 shadow-xs active:scale-95 transition-all"
               >
                 <span className="material-symbols-outlined text-[18px]">volume_up</span>
-                <span>మళ్ళీ వినండి • Hear again</span>
+                <span>{t('hear_again')}</span>
               </button>
               <button
                 type="button"

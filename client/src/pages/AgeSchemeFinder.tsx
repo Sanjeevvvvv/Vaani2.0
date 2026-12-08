@@ -65,7 +65,7 @@ function getAgeMatches(ageInMonths: number): AgeScheme[] {
 }
 
 export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
-  const { currentLanguage } = useLanguage();
+  const { currentLanguage, t } = useLanguage();
   const activeLang = currentLanguage === 'none' ? 'en' : currentLanguage;
   const { speak, unlockAudio, isUnlocked } = useAudio();
   const [years, setYears] = useState('');
@@ -101,10 +101,10 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
           className="inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full bg-[#E9E4D8] text-[#164E49] font-bold text-sm"
         >
           <span className="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
-          వెనుకకు • Back
+          {t('back')}
         </button>
         <span className="rounded-full bg-[#E5F1E5] text-[#285B32] px-3 py-1.5 text-xs font-bold">
-          3 schemes
+          3 {t('schemes')}
         </span>
       </div>
 
@@ -115,21 +115,20 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
           </span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F625C] leading-tight">
-          వయస్సు ఆధారంగా పథకాలు
+          {t('find_by_age')}
         </h1>
-        <p className="text-lg font-bold text-ink mt-1">Find schemes by age</p>
         <p className="text-sm text-muted mt-2 max-w-md mx-auto">
-          వయస్సు మాత్రమే ఒక అర్హత. Age is only one requirement; other conditions apply.
+          {t('age_only_rule')}
         </p>
       </header>
 
       <form onSubmit={handleSubmit} className="rounded-[26px] border border-[#E9D8B6] bg-[#FFF8E8] p-4 sm:p-5 shadow-sm">
         <label htmlFor="age-years" className="block text-base font-extrabold text-ink mb-3">
-          మీ వయస్సు ఎంత? • What is your age?
+          {t('what_age')}
         </label>
         <div className="grid grid-cols-[1fr_1fr] gap-3">
           <div>
-            <label htmlFor="age-years" className="block text-xs font-bold text-muted mb-1.5">Years • సంవత్సరాలు</label>
+            <label htmlFor="age-years" className="block text-xs font-bold text-muted mb-1.5">{t('years')}</label>
             <input
               id="age-years"
               type="number"
@@ -144,7 +143,7 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
             />
           </div>
           <div>
-            <label htmlFor="age-months" className="block text-xs font-bold text-muted mb-1.5">Months • నెలలు</label>
+            <label htmlFor="age-months" className="block text-xs font-bold text-muted mb-1.5">{t('months')}</label>
             <select
               id="age-months"
               value={months}
@@ -162,10 +161,10 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
           className="mt-4 w-full min-h-14 rounded-2xl bg-[#0F625C] text-white text-base font-extrabold shadow-sm hover:bg-[#0A514C] active:scale-[0.99] transition-all"
         >
           <span className="material-symbols-outlined text-[20px] align-middle mr-2" aria-hidden="true">search</span>
-          పథకాలు చూడండి • Find matching schemes
+          {t('find_schemes')}
         </button>
         <p className="text-xs text-muted leading-relaxed mt-3 text-center">
-          మీ వయస్సు ఈ పేజీలో మాత్రమే ఉపయోగించబడుతుంది. It isn’t sent to Gemini or saved.
+          {t('age_not_saved')}
         </p>
       </form>
 
@@ -173,17 +172,15 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
         <section className="mt-6" aria-live="polite" aria-labelledby="age-results-title">
           <div className="flex items-end justify-between gap-3 mb-3 px-1">
             <div>
-              <h2 id="age-results-title" className="text-xl font-extrabold text-ink">
-                మీ వయస్సుకు సరిపడే పథకాలు
-              </h2>
-              <p className="text-sm text-muted mt-0.5">Age-rule matches • {Math.floor(searchedAge / 12)} years {searchedAge % 12} months</p>
+              <h2 id="age-results-title" className="text-xl font-extrabold text-ink">{t('find_schemes')}</h2>
+              <p className="text-sm text-muted mt-0.5">{Math.floor(searchedAge / 12)} {t('years')} {searchedAge % 12} {t('months')}</p>
             </div>
             <button
               type="button"
               onClick={() => setSearchedAge(null)}
               className="shrink-0 text-sm font-bold text-[#0F625C] underline underline-offset-2"
             >
-              మార్చండి • Change
+              {t('change')}
             </button>
           </div>
 
@@ -200,7 +197,7 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
                     <div className="flex-1 min-w-0">
                       <span className="inline-flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-extrabold mb-2">
                         <span className="material-symbols-outlined text-[15px]" aria-hidden="true">check_circle</span>
-                        AGE RULE MATCHES • వయస్సు సరిపోతుంది
+                        {t('age_rule_match')}
                       </span>
                       <h3 className="text-lg font-extrabold leading-snug">{scheme.title}</h3>
                       <p className="mt-1 text-sm font-bold">{scheme.ageRule}</p>
@@ -214,7 +211,7 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
                       className="inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-white/85 px-4 text-sm font-bold"
                     >
                       <span className="material-symbols-outlined text-[19px]" aria-hidden="true">volume_up</span>
-                      వినండి • Hear
+                      {t('hear')}
                     </button>
                     <a
                       href={scheme.officialUrl}
@@ -222,7 +219,7 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
                       rel="noreferrer"
                       className="inline-flex items-center justify-center gap-1.5 min-h-11 rounded-full bg-white/85 px-4 text-sm font-bold"
                     >
-                      Official details
+                      {t('official_details')}
                       <span className="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span>
                     </a>
                   </div>
@@ -232,17 +229,17 @@ export const AgeSchemeFinder: React.FC<AgeSchemeFinderProps> = ({ onBack }) => {
           ) : (
             <div className="rounded-[24px] border-2 border-[#D7C8A9] bg-white p-5 text-center">
               <span className="material-symbols-outlined text-[38px] text-[#0F625C]" aria-hidden="true">search_off</span>
-              <p className="mt-2 font-bold text-ink">No age-rule matches in Vaani’s 3 schemes.</p>
-              <p className="mt-1 text-sm text-muted">There may be other schemes. Check the official national directory.</p>
+              <p className="mt-2 font-bold text-ink">{t('no_age_matches')}</p>
+              <p className="mt-1 text-sm text-muted">{t('check_directory')}</p>
               <a href="https://myscheme.gov.in" target="_blank" rel="noreferrer" className="inline-flex mt-3 min-h-11 items-center gap-1 rounded-full bg-[#0F625C] px-4 text-sm font-bold text-white">
-                Browse myScheme.gov.in
+                {t('browse_directory')}
                 <span className="material-symbols-outlined text-[17px]" aria-hidden="true">open_in_new</span>
               </a>
             </div>
           )}
 
           <p className="mt-3 rounded-2xl border border-[#E8D7B4] bg-[#FFF8E8] p-3 text-xs leading-relaxed text-ink">
-            <strong>ఇది అర్హత నిర్ధారణ కాదు • This is not an eligibility decision.</strong> Age is one screening rule only. Sex, pregnancy or lactation, household, income, documents, and other scheme rules may apply. PMMVY checks age at childbirth. Vaani currently covers these three schemes; verify with the linked official source.
+            <strong>{t('age_disclaimer')}</strong>
           </p>
         </section>
       )}

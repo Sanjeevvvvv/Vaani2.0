@@ -3,7 +3,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useAudio } from '../context/AudioContext';
 
 export const Header: React.FC<{ onLogoClick?: () => void }> = ({ onLogoClick }) => {
-  const { langInfo, setShowLanguageGrid } = useLanguage();
+  const { langInfo, setShowLanguageGrid, t } = useLanguage();
   const { isPlaying, replayLast } = useAudio();
 
   return (
@@ -14,7 +14,7 @@ export const Header: React.FC<{ onLogoClick?: () => void }> = ({ onLogoClick }) 
           type="button"
           onClick={onLogoClick}
           className="flex items-center gap-2 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg p-0.5 active:scale-98 transition-transform"
-          aria-label="Vaani Home"
+          aria-label={t('home')}
         >
           <span className="font-serif font-bold text-[34px] tracking-tight leading-none text-[#0F625C]">Vaani</span>
         </button>
@@ -37,7 +37,7 @@ export const Header: React.FC<{ onLogoClick?: () => void }> = ({ onLogoClick }) 
             type="button"
             onClick={() => setShowLanguageGrid(true)}
             className="flex items-center gap-1.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#0F625C] text-white hover:bg-[#0A514C] active:scale-95 transition-all text-sm font-bold shadow-sm"
-            aria-label={`Change language. Current language: ${langInfo.name}`}
+            aria-label={`${t('change_language')}. ${langInfo.name}`}
           >
             <span className="material-symbols-outlined text-[17px]">translate</span>
             <span>{langInfo.nativeName}</span>

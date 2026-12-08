@@ -13,7 +13,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
   onBack,
   onOpenSteps,
 }) => {
-  const { currentLanguage } = useLanguage();
+  const { currentLanguage, t } = useLanguage();
   const activeLang = currentLanguage === 'none' ? 'en' : currentLanguage;
   const { speak, isUnlocked, unlockAudio } = useAudio();
 
@@ -48,20 +48,11 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
 
       let resultSpeech = '';
       if (isAdult && noPriorLPG && hasRation && hasBankAndAadhaar) {
-        resultSpeech =
-          activeLang === 'te'
-            ? 'మీరు ఉజ్జ్వల యోజనకు అర్హులయ్యే అవకాశం ఉంది. మీ రేషన్ కార్డు, ఆధార్, బ్యాంక్ పాస్బుక్ తీసుకుని సమీప గ్యాస్ ఏజెన్సీకి వెళ్లండి.'
-            : 'You appear to be eligible for PM Ujjwala Yojana. Please visit your nearest Gas Agency with your Ration card, Aadhaar, and Bank passbook.';
+        resultSpeech = t('eligibility_likely');
       } else if (!isAdult || !noPriorLPG) {
-        resultSpeech =
-          activeLang === 'te'
-            ? 'ఈ నిబంధనల ప్రకారం మీరు అర్హులు కాకపోవచ్చు. పూర్తి వివరాలకు అధికారిక పోర్టల్ pmuy.gov.in లేదా గ్యాస్ ఏజెన్సీని సంప్రదించండి.'
-            : 'According to these criteria, you may not be eligible. Please check the official portal pmuy.gov.in or consult your local gas agency.';
+        resultSpeech = t('eligibility_unlikely');
       } else {
-        resultSpeech =
-          activeLang === 'te'
-            ? 'మీ అర్హతను నిర్ధారించడానికి మీ గ్రామ సచివాలయం లేదా సమీప గ్యాస్ ఏజెన్సీని సంప్రదించండి.'
-            : 'Please consult your local Gram Panchayat, CSC, or Gas Agency to verify your eligibility documents.';
+        resultSpeech = t('eligibility_unsure');
       }
       speak(resultSpeech, activeLang);
     }
@@ -76,22 +67,22 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
     if (isAdult && noPriorLPG && hasRation && hasBankAndAadhaar) {
       return {
         status: 'likely',
-        badge: 'అర్హత ఉండే అవకాశం ఉంది (Likely Eligible)',
-        text: 'మీ సమాధానాల ప్రకారం మీరు ఉజ్జ్వల 2.0 కింద ఉచిత గ్యాస్ కనెక్షన్ పొందడానికి అర్హులయ్యే అవకాశం ఉంది.',
+        badge: t('likely_eligible'),
+        text: t('eligibility_likely'),
         color: 'bg-primary text-on-primary',
       };
     } else if (!isAdult || !noPriorLPG) {
       return {
         status: 'unlikely',
-        badge: 'అర్హత ఉండకపోవచ్చు (May Not Qualify)',
-        text: 'ఇంట్లో ఇప్పటికే గ్యాస్ కనెక్షన్ ఉండటం లేదా వయస్సు నిబంధన కారణంగా అర్హత లేకపోవచ్చు.',
+        badge: t('may_not_qualify'),
+        text: t('eligibility_unlikely'),
         color: 'bg-secondary text-on-secondary',
       };
     } else {
       return {
         status: 'unsure',
-        badge: 'సందేహాస్పదం (Need Verification)',
-        text: 'మీ పత్రాలు లేదా కేటగిరీ ఆధారంగా నిర్ధారణ అవసరం. అధికారిక కేంద్రం మాత్రమే ధృవీకరించగలదు.',
+        badge: t('needs_verification'),
+        text: t('eligibility_unsure'),
         color: 'bg-tertiary-fixed text-on-tertiary-fixed',
       };
     }
@@ -107,10 +98,10 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
           className="flex items-center gap-1 text-xs font-bold text-primary hover:underline"
         >
           <span className="material-symbols-outlined text-[18px]">arrow_back</span>
-          <span>వెనుకకు (Back)</span>
+          <span>{t('back')}</span>
         </button>
         <span className="text-xs font-bold text-secondary bg-secondary-fixed/50 px-2.5 py-1 rounded-full">
-          {isCompleted ? 'ఫలితం (Result)' : `ప్రశ్న ${currentIdx + 1} / ${questions.length}`}
+          {isCompleted ? t('result') : `${t('question')} ${currentIdx + 1} / ${questions.length}`}
         </span>
       </div>
 
@@ -138,7 +129,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
               className="mt-1 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high text-primary text-xs font-bold active:scale-95 transition-all"
             >
               <span className="material-symbols-outlined text-[16px]">volume_up</span>
-              <span>ప్రశ్న వినండి (Hear question)</span>
+              <span>{t('hear_question')}</span>
             </button>
           </div>
 
@@ -154,7 +145,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
               <div className="w-11 h-11 rounded-full bg-white/80 flex items-center justify-center">
                 <span className="material-symbols-outlined text-[26px] font-bold">check</span>
               </div>
-              <span>అవును (Yes)</span>
+              <span>{t('yes')}</span>
             </button>
 
             {/* NO Button */}
@@ -167,7 +158,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
               <div className="w-11 h-11 rounded-full bg-white/80 flex items-center justify-center">
                 <span className="material-symbols-outlined text-[26px] font-bold">close</span>
               </div>
-              <span>కాదు (No)</span>
+              <span>{t('no')}</span>
             </button>
 
             {/* NOT SURE Button */}
@@ -179,7 +170,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
               <span className="material-symbols-outlined text-[24px]">
                 help_outline
               </span>
-              <span>తెలియదు / సందేహం (Not sure)</span>
+              <span>{t('not_sure')}</span>
             </button>
           </div>
         </div>
@@ -216,7 +207,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
 
                   <div className="p-3 bg-tertiary-fixed/30 rounded-xl text-left border border-tertiary/20 mt-1">
                     <p className="text-xs text-tertiary leading-snug">
-                      <strong>గమనిక:</strong> వాణి కేవలం ప్రాథమిక అంచనా వేస్తుంది. మీ దరఖాస్తును సంబంధిత గ్యాస్ ఏజెన్సీ లేదా pmuy.gov.in మాత్రమే తుదిగా నిర్ధారించగలదు.
+                      <strong>{t('note')}:</strong> {t('eligibility_note')}
                     </p>
                   </div>
                 </div>
@@ -227,7 +218,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
                     onClick={onOpenSteps}
                     className="w-full min-h-btn rounded-full bg-primary hover:bg-primary-hover text-on-primary font-bold text-sm flex items-center justify-center gap-2 shadow-xs active:scale-98 transition-all"
                   >
-                    <span>దరఖాస్తు 5 దశలు చూడండి (View 5 Steps)</span>
+                    <span>{t('view_steps')}</span>
                     <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                   </button>
 
@@ -241,7 +232,7 @@ export const EligibilityScreen: React.FC<EligibilityScreenProps> = ({
                     className="w-full min-h-[46px] rounded-full bg-surface-container-high hover:bg-surface-container-highest text-ink font-bold text-xs flex items-center justify-center gap-1.5"
                   >
                     <span className="material-symbols-outlined text-[16px]">replay</span>
-                    <span>మళ్ళీ పరిశీలించండి (Start Over)</span>
+                    <span>{t('start_over')}</span>
                   </button>
                 </div>
               </>

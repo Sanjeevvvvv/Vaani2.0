@@ -15,7 +15,7 @@ const LANGUAGE_SWITCH_HINTS: Record<LanguageCode, string> = {
 };
 
 export const LanguageModal: React.FC = () => {
-  const { currentLanguage, changeLanguage, showLanguageGrid, setShowLanguageGrid } =
+  const { currentLanguage, changeLanguage, showLanguageGrid, setShowLanguageGrid, t } =
     useLanguage();
   const activeLang: LanguageCode = currentLanguage === 'none' ? 'en' : currentLanguage;
 
@@ -41,7 +41,7 @@ export const LanguageModal: React.FC = () => {
             </div>
             <div>
               <h2 id="lang-modal-title" className="font-bold text-lg text-primary leading-tight">
-                భాషను ఎంచుకోండి • Choose Language
+                {t('choose_language')}
               </h2>
               <p className="text-xs text-muted">
                 {LANGUAGE_SWITCH_HINTS[activeLang]}
@@ -52,7 +52,7 @@ export const LanguageModal: React.FC = () => {
             type="button"
             onClick={() => setShowLanguageGrid(false)}
             className="w-9 h-9 rounded-full bg-surface-container-high hover:bg-surface-container-highest flex items-center justify-center text-ink active:scale-95"
-            aria-label="Close language selector"
+            aria-label={t('close')}
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>

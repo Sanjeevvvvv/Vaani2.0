@@ -329,13 +329,10 @@ export const AskScreen: React.FC = () => {
 
       {/* DOMINANT COMPANION BUTTON (Hold-to-talk / Tap-to-talk) */}
       <div className="w-full text-center mt-5 mb-0" aria-live="polite">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F625C] leading-tight">
-          మాట్లాడండి
-        </h1>
-        <p className="text-xl sm:text-2xl font-semibold text-ink mt-1">Speak now</p>
-        <button type="button" onClick={() => speak('మాట్లాడండి. Speak now. Tap the microphone and ask about a government scheme.', currentLanguage === 'none' ? 'en' : currentLanguage)} className="inline-flex items-center gap-2 text-base text-ink mt-2 rounded-full px-4 py-1.5 hover:bg-[#F7EAD0]">
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F625C] leading-tight">{t('speak_now')}</h1>
+        <button type="button" onClick={() => speak(t('speak_now'), currentLanguage === 'none' ? 'en' : currentLanguage)} className="inline-flex items-center gap-2 text-base text-ink mt-2 rounded-full px-4 py-1.5 hover:bg-[#F7EAD0]">
           <span className="material-symbols-outlined text-[#E59A36]">volume_up</span>
-          <span>Tap to hear this</span>
+          <span>{t('tap_hear')}</span>
         </button>
       </div>
       <CompanionButton
@@ -359,9 +356,9 @@ export const AskScreen: React.FC = () => {
         <div className="flex items-end justify-between gap-3 mb-3 px-1">
           <div>
           <h2 id="quick-questions-title" className="text-xl font-extrabold text-ink">
-              Choose a topic
+              {t('choose_topic')}
             </h2>
-            <p className="text-sm text-muted mt-0.5">లేదా ఒక అంశాన్ని ఎంచుకోండి • Tap a card to hear it</p>
+            <p className="text-sm text-muted mt-0.5">{t('tap_card_hear')}</p>
           </div>
           <span className="material-symbols-outlined text-primary text-[24px]" aria-hidden="true">
             touch_app
@@ -423,7 +420,7 @@ export const AskScreen: React.FC = () => {
                 <span className="material-symbols-outlined text-[14px]">
                   {msg.sender === 'user' ? 'person' : 'record_voice_over'}
                 </span>
-                <span>{msg.sender === 'user' ? 'You said' : 'Vaani'}</span>
+                <span>{msg.sender === 'user' ? t('you_said') : 'Vaani'}</span>
               </div>
               <p className="text-ink font-medium">{msg.text}</p>
             </div>
@@ -476,7 +473,7 @@ export const AskScreen: React.FC = () => {
             onClick={() => setShowTypedInput(true)}
             className="w-full text-center text-xs text-muted hover:text-ink py-2 underline cursor-pointer"
           >
-            Or type your question in any language
+            {t('type_question')}
           </button>
         ) : (
           <form onSubmit={handleTypedSubmit} className="flex gap-2 mt-2 w-full">

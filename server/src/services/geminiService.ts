@@ -10,7 +10,6 @@ import { filterSensitiveData } from './sensitiveFilter.js';
 import {
   resolveReplyLanguage,
   LANGUAGE_NAMES_EN,
-  VALID_LANGUAGES,
   SupportedLanguage,
 } from './languageDetector.js';
 import {
@@ -342,20 +341,12 @@ export async function processVoiceWithGemini(
     // STEP 2: Deterministic Unicode Cross-Check
     // ----------------------------------------------------
     const scriptResult: ScriptDetectionResult = detectDominantScript(step1Result.transcript);
-    const detectedDecision = resolveReplyLanguage({
+    const decision = resolveReplyLanguage({
       geminiLanguage: step1Result.language,
       geminiConfidence: step1Result.confidence,
       scriptResult,
       previousLanguage,
     });
-    // An explicit language selected in the app controls the response language.
-    // Detection still transcribes the user's words, but should not silently switch the UI/reply.
-    const selectedLanguage = VALID_LANGUAGES.includes(previousLanguage as SupportedLanguage)
-      ? (previousLanguage as SupportedLanguage)
-      : null;
-    const decision = selectedLanguage
-      ? { ...detectedDecision, finalLanguage: selectedLanguage, switched: false, needsLanguageChoice: false }
-      : detectedDecision;
 
     if (isDebug) {
       console.log(
@@ -528,12 +519,15 @@ export async function answerQuestionWithGemini(
   _simplify = false
 ): Promise<ChatAnswerResult> {
   const scriptResult = detectDominantScript(question);
-  const effectiveHint =
-    (!userLanguage || userLanguage === 'none') && scriptResult.dominantScript === 'devanagari'
-      ? scriptResult.scriptLanguage === 'mr'
-        ? 'mr'
-        : 'hi'
-      : userLanguage;
+  // Native script is a reliable language signal for typed questions. For
+  // Latin text, use English as the detected language instead of stale UI state.
+  const effectiveHint = scriptResult.dominantScript === 'devanagari'
+    ? (scriptResult.scriptLanguage === 'mr' ? 'mr' : 'hi')
+    : scriptResult.dominantScript === 'latin'
+    ? 'en'
+    : scriptResult.scriptLanguage !== 'unknown'
+    ? scriptResult.scriptLanguage
+    : userLanguage;
 
   const decision = resolveReplyLanguage({
     geminiLanguage: effectiveHint,
