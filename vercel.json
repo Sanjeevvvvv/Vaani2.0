@@ -7,8 +7,8 @@
     },
     "server": {
       "root": "server",
-      "framework": "express",
-      "entrypoint": "src/index.mts"
+      "runtime": "container",
+      "entrypoint": "Dockerfile.vercel"
     }
   },
   "rewrites": [
