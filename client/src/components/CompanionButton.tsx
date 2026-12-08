@@ -381,10 +381,10 @@ export const CompanionButton: React.FC<CompanionButtonProps> = ({
       {/* Subtext info */}
       <p className="text-sm text-muted mt-1 text-center max-w-xs leading-relaxed">
         {state === 'speaking'
-          ? 'Tap the circle to stop listening and ask a question.'
+          ? t('btn_speaking_help')
           : state === 'listening'
-          ? 'Speak now. Release to send, or tap again when you are done.'
-          : 'Hold while you speak, or tap once to start and tap again to send.'}
+          ? t('btn_listening_help')
+          : t('btn_idle_help')}
       </p>
     </div>
   );
