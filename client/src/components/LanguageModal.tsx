@@ -1,27 +1,28 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
-import { useAudio } from '../context/AudioContext';
 import { LANGUAGES } from '../utils/translations';
 import { LanguageCode } from '../types';
+
+const LANGUAGE_SWITCH_HINTS: Record<LanguageCode, string> = {
+  te: 'భాషను తాకితే వెంటనే మారుతుంది • స్పీకర్‌ను తాకి పలకరింపును వినండి',
+  hi: 'भाषा चुनते ही बदल जाएगी • अभिवादन सुनने के लिए स्पीकर दबाएँ',
+  ta: 'மொழியைத் தொட்டவுடன் மாறும் • வாழ்த்தைக் கேட்க ஒலிபெருக்கியைத் தொடவும்',
+  kn: 'ಭಾಷೆಯನ್ನು ಆಯ್ಕೆ ಮಾಡಿದ ಕೂಡಲೇ ಬದಲಾಗುತ್ತದೆ • ಶುಭಾಶಯ ಕೇಳಲು ಸ್ಪೀಕರ್ ಒತ್ತಿ',
+  ml: 'ഭാഷ തിരഞ്ഞെടുത്താൽ ഉടൻ മാറും • അഭിവാദ്യം കേൾക്കാൻ സ്പീക്കർ തൊടുക',
+  bn: 'ভাষা বেছে নিলেই বদলে যাবে • শুভেচ্ছা শুনতে স্পিকার চাপুন',
+  mr: 'भाषा निवडताच बदलेल • अभिवादन ऐकण्यासाठी स्पीकर दाबा',
+  en: 'Tap a language to switch now • tap its speaker to hear a greeting',
+};
 
 export const LanguageModal: React.FC = () => {
   const { currentLanguage, changeLanguage, showLanguageGrid, setShowLanguageGrid } =
     useLanguage();
-  const { speak } = useAudio();
-  const [selectedLang, setSelectedLang] = useState<LanguageCode>(
-    currentLanguage === 'none' ? 'en' : currentLanguage
-  );
+  const activeLang: LanguageCode = currentLanguage === 'none' ? 'en' : currentLanguage;
 
   if (!showLanguageGrid) return null;
 
   const handleTileClick = (langCode: LanguageCode) => {
-    setSelectedLang(langCode);
-    const greeting = LANGUAGES[langCode]?.greetingSnippet || LANGUAGES[langCode]?.greeting;
-    speak(greeting, langCode);
-  };
-
-  const handleConfirm = () => {
-    changeLanguage(selectedLang, true);
+    changeLanguage(langCode, true);
   };
 
   return (
@@ -43,7 +44,7 @@ export const LanguageModal: React.FC = () => {
                 భాషను ఎంచుకోండి • Choose Language
               </h2>
               <p className="text-xs text-muted">
-                Tap speaker to hear greeting aloud
+                {LANGUAGE_SWITCH_HINTS[activeLang]}
               </p>
             </div>
           </div>
@@ -61,7 +62,7 @@ export const LanguageModal: React.FC = () => {
         <div className="grid grid-cols-2 gap-3 my-4">
           {(Object.keys(LANGUAGES) as LanguageCode[]).map((code, index) => {
             const info = LANGUAGES[code];
-            const isSelected = selectedLang === code;
+            const isSelected = activeLang === code;
             const tileColors = [
               'bg-[#FFF0D7]',
               'bg-[#DDF4EB]',
@@ -79,7 +80,7 @@ export const LanguageModal: React.FC = () => {
                 type="button"
                 onClick={() => handleTileClick(code)}
                 aria-pressed={isSelected}
-                aria-label={`Choose ${info.name}. Tap to hear a greeting.`}
+                aria-label={`Switch to ${info.name} now and hear a greeting.`}
                 className={`relative flex flex-col justify-between p-4 rounded-[24px] min-h-[142px] border-2 text-left transition-all active:scale-[0.98] ${
                   isSelected
                     ? `${tileColors[index % tileColors.length]} border-primary shadow-md ring-2 ring-primary/15`
@@ -123,15 +124,6 @@ export const LanguageModal: React.FC = () => {
           })}
         </div>
 
-        {/* Tactile Confirm Button */}
-        <button
-          type="button"
-          onClick={handleConfirm}
-          className="w-full min-h-btn rounded-full bg-primary hover:bg-primary-hover text-on-primary font-bold text-base flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all"
-        >
-          <span className="material-symbols-outlined text-[22px]">check</span>
-          <span>పూర్తయింది • Confirm Selection</span>
-        </button>
       </div>
     </div>
   );
